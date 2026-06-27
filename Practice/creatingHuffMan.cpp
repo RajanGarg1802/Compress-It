@@ -8,10 +8,10 @@ using namespace std;
 class Node{
 public:
     int freq;
-    char data;
+    unsigned char data;
     Node* left;
     Node* right;
-    Node(int val, char ch){
+    Node(int val, unsigned char ch){
         freq = val;
         data = ch;
         left = right = nullptr;
@@ -29,11 +29,12 @@ public:
         return a->freq > b->freq;
     }
 };
+
 Node* createTree(const vector<int>& myArr){
     priority_queue<Node*, vector<Node*>, Compare> minHeap;
     for(size_t i = 0; i<myArr.size(); i++){
         if(myArr[i] == 0) continue;
-        Node* newNode = new Node(myArr[i], i + 'A');
+        Node* newNode = new Node(myArr[i], static_cast<unsigned char>(i));
         minHeap.push(newNode);
     }
     while(minHeap.size() > 1){
@@ -49,7 +50,7 @@ Node* createTree(const vector<int>& myArr){
     return rootNode;
 }
 
-void createHuffman(Node* root, string &curr, unordered_map<char, string>& hashMap){
+void createHuffman(Node* root, string &curr, unordered_map<unsigned char, string>& hashMap){
     if(root == nullptr) return;
     if(root->left == nullptr && root->right == nullptr){
         hashMap[root->data] = (curr.empty())? "0" : curr;
@@ -64,23 +65,46 @@ void createHuffman(Node* root, string &curr, unordered_map<char, string>& hashMa
     curr.pop_back();
 }
 
+string encode(const string& input, const unordered_map<unsigned char, string>& hashMap){
+    string output = "";
+    output.reserve(input.size());
+    for(const unsigned char &ch : input){
+        output += hashMap.at(ch);
+    }
+    return output;
+}
+
+string decode(const string& encoded, Node* root){
+    string output = "";
+    Node* traversalNode = root;
+    for(int i = 0; i<encoded.size(); i++){
+        if(encoded[i] == '0') traversalNode = traversalNode->left;
+        else if(encoded[i] == '1') traversalNode = traversalNode->right;
+        if(traversalNode->data != '\0'){
+            output += traversalNode->data;
+            traversalNode = root; 
+        }
+    }
+    return output;
+}
+
 int main() {
     // Sample String
-    string s = "TOBEORNOTTOBEORTOBEORNOT";
-    // 26 UpperCase Alphabets
-    constexpr int alphabetSize = 26;
-    vector<int> hashArr(alphabetSize, 0);
-    // A->0, B->1 ..... Z->25;
-    for(char ch : s) hashArr[ch - 'A']++;
+    string inputString = "TOBEORNOTTOBEORTOBEORNOTTOBE";
+    // For every byte we have 8 bits and 2 bit values : 0 or 1. Possible values of a byte : 2^8 = 256
+    constexpr int uniqueBytes = 256;
+    vector<int> freqArr(uniqueBytes, 0);
+    for(unsigned char ch : inputString)
+        freqArr[ch]++;
 
-    unordered_map<char, string> hashMap;
+    unordered_map<unsigned char, string> hashMap;
     
-    Node* root = createTree(hashArr);
+    Node* root = createTree(freqArr);
     string curr = "";
     createHuffman(root, curr, hashMap);
     
-    for(const auto& temp : hashMap){
-        cout << temp.first << " : " << temp.second << endl;
-    }
+    string encodedString = encode(inputString, hashMap);
+    string decodedString = decode(encodedString, root);
+    cout << (inputString == decodedString);
     return 0;
 }
