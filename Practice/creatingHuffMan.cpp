@@ -29,9 +29,9 @@ public:
         return a->freq > b->freq;
     }
 };
-Node* createTree(vector<int>& myArr){
+Node* createTree(const vector<int>& myArr){
     priority_queue<Node*, vector<Node*>, Compare> minHeap;
-    for(int i = 0; i<myArr.size(); i++){
+    for(size_t i = 0; i<myArr.size(); i++){
         if(myArr[i] == 0) continue;
         Node* newNode = new Node(myArr[i], i + 'A');
         minHeap.push(newNode);
@@ -44,11 +44,12 @@ Node* createTree(vector<int>& myArr){
         Node* newNode = new Node(first, second);
         minHeap.push(newNode);
     }
-    Node* rootNode = minHeap.top();
+    Node* rootNode = nullptr;
+    if(!minHeap.empty()) rootNode = minHeap.top();
     return rootNode;
 }
 
-void createHuffman(Node* root, string &curr, unordered_map<char, string> &hashMap){
+void createHuffman(Node* root, string &curr, unordered_map<char, string>& hashMap){
     if(root == nullptr) return;
     if(root->left == nullptr && root->right == nullptr){
         hashMap[root->data] = (curr.empty())? "0" : curr;
@@ -67,7 +68,8 @@ int main() {
     // Sample String
     string s = "TOBEORNOTTOBEORTOBEORNOT";
     // 26 UpperCase Alphabets
-    vector<int> hashArr(26, 0);
+    constexpr int alphabetSize = 26;
+    vector<int> hashArr(alphabetSize, 0);
     // A->0, B->1 ..... Z->25;
     for(char ch : s) hashArr[ch - 'A']++;
 
@@ -77,7 +79,7 @@ int main() {
     string curr = "";
     createHuffman(root, curr, hashMap);
     
-    for(auto temp : hashMap){
+    for(const auto& temp : hashMap){
         cout << temp.first << " : " << temp.second << endl;
     }
     return 0;
